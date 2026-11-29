@@ -12,6 +12,7 @@ import {
   Clock,
   Ticket,
   ShoppingBag,
+  Package,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OrderDialog } from "@/components/atletica/order-dialog";
@@ -27,6 +28,8 @@ import { ImageLightbox } from "./image-lightbox";
 import {
   clubsQuery,
   productsQuery,
+  otherProductsQuery,
+  PRODUCT_CATEGORIES,
   eventsQuery,
   formatPrice,
   formatDate,
@@ -53,6 +56,14 @@ const content = {
     icon: Shirt,
     empty: "A próxima coleção está por vir.",
     note: "As peças, os tamanhos e as informações para comprar serão divulgados aqui.",
+  },
+  produtos: {
+    eyebrow: "LEVE O KONGCODE COM VOCÊ",
+    title: "PRODUTOS DO KONGCODE",
+    description: "Bebidas, copos, chaveiros, broches, tirantes e mais.",
+    icon: Package,
+    empty: "Novos produtos estão chegando.",
+    note: "Os produtos e as informações para comprar serão divulgados aqui.",
   },
   eventos: {
     eyebrow: "VIVA COM O KONGCODE",
@@ -131,15 +142,42 @@ function Clubs() {
   );
 }
 
-function Products() {
-  const { data, isLoading } = useQuery(productsQuery);
+function Products({ kind }: { kind: "roupas" | "produtos" }) {
+  const { data: all, isLoading } = useQuery(kind === "roupas" ? productsQuery : otherProductsQuery);
   const [buy, setBuy] = useState<Product | null>(null);
   const [zoom, setZoom] = useState<{ product: Product; index: number } | null>(null);
+  const [filter, setFilter] = useState<string | null>(null);
   if (isLoading) return <Loading />;
-  if (!data?.length) return <Empty category="roupas" />;
+  if (!all?.length) return <Empty category={kind} />;
+  // Filtros por categoria só na página Produtos, e só com as categorias que têm itens.
+  const cats =
+    kind === "produtos"
+      ? [
+          ...PRODUCT_CATEGORIES.filter((c) => all.some((p) => p.category === c)),
+          ...[...new Set(all.map((p) => p.category))].filter(
+            (c) => !(PRODUCT_CATEGORIES as readonly string[]).includes(c),
+          ),
+        ]
+      : [];
+  const data = filter ? all.filter((p) => p.category === filter) : all;
   return (
     <>
-      <div className="mt-12 grid gap-4 md:grid-cols-2 md:gap-6">
+      {cats.length > 1 && (
+        <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoria">
+          {[null, ...cats].map((c) => (
+            <button
+              type="button"
+              key={c ?? "todos"}
+              onClick={() => setFilter(c)}
+              aria-pressed={filter === c}
+              className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${filter === c ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}
+            >
+              {c ?? "Todos"}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className={`${cats.length > 1 ? "mt-6" : "mt-12"} grid gap-4 md:grid-cols-2 md:gap-6`}>
         {data.map((p) => (
           <div key={p.id} className="explore-card">
             {p.images[0] && (
@@ -168,6 +206,9 @@ function Products() {
               </div>
             )}
             <div className="border-t border-border px-5 py-4">
+              {kind === "produtos" && (
+                <p className="eyebrow mb-1 text-primary">{p.category.toUpperCase()}</p>
+              )}
               <div className="flex items-start justify-between gap-3">
                 <p className="font-display text-xl font-semibold">{p.name}</p>
                 {p.price != null && (
@@ -292,7 +333,13 @@ export function CategoryPage({ category }: { category: Cat }) {
       <p className="eyebrow text-primary">{data.eyebrow}</p>
       <h1 className="page-heading mt-5">{data.title}</h1>
       <p className="mt-5 max-w-xl text-muted-foreground">{data.description}</p>
-      {category === "clubes" ? <Clubs /> : category === "roupas" ? <Products /> : <Events />}
+      {category === "clubes" ? (
+        <Clubs />
+      ) : category === "roupas" || category === "produtos" ? (
+        <Products kind={category} />
+      ) : (
+        <Events />
+      )}
       <div className="mt-10 flex items-center justify-between gap-4">
         <p className="font-display text-xl font-semibold">O orgulho de ser KongCode.</p>
         <img

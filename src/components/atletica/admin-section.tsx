@@ -24,7 +24,19 @@ export type Field = {
   key: string;
   label: string;
   required?: boolean;
-  type: "text" | "textarea" | "url" | "number" | "date" | "time" | "image" | "images" | "list";
+  type:
+    | "text"
+    | "textarea"
+    | "url"
+    | "number"
+    | "date"
+    | "time"
+    | "image"
+    | "images"
+    | "list"
+    | "select";
+  /** Opções de um campo "select". */
+  options?: readonly string[];
   /** Exemplo mostrado nas caixinhas de um campo "list". */
   placeholder?: string;
 };
@@ -257,7 +269,23 @@ export function AdminSection({
                       {f.label}
                       {f.required && " *"}
                     </Label>
-                    {f.type === "textarea" ? (
+                    {f.type === "select" ? (
+                      <select
+                        id={f.key}
+                        className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                        value={v ?? ""}
+                        onChange={(e) => set(f.key, e.target.value)}
+                      >
+                        <option value="" disabled>
+                          Escolha…
+                        </option>
+                        {f.options?.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                    ) : f.type === "textarea" ? (
                       <Textarea
                         id={f.key}
                         value={v ?? ""}

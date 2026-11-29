@@ -16,6 +16,7 @@ import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as EventosRouteImport } from './routes/eventos'
 import { Route as KongcodeRouteImport } from './routes/kongcode'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as ProdutosRouteImport } from './routes/produtos'
 import { Route as RoupasRouteImport } from './routes/roupas'
 import { Route as AdminatleticaIndexRouteImport } from './routes/adminatletica.index'
 import { Route as AdminatleticaAdminsRouteImport } from './routes/adminatletica.admins'
@@ -23,6 +24,7 @@ import { Route as AdminatleticaClubesRouteImport } from './routes/adminatletica.
 import { Route as AdminatleticaEventosRouteImport } from './routes/adminatletica.eventos'
 import { Route as AdminatleticaHistoricoRouteImport } from './routes/adminatletica.historico'
 import { Route as AdminatleticaPedidosRouteImport } from './routes/adminatletica.pedidos'
+import { Route as AdminatleticaProdutosRouteImport } from './routes/adminatletica.produtos'
 import { Route as AdminatleticaRoupasRouteImport } from './routes/adminatletica.roupas'
 import { Route as PagamentoOrderIdRouteImport } from './routes/pagamento/$orderId'
 import { Route as ApiMercadopagoWebhookRouteImport } from './routes/api/mercadopago/webhook'
@@ -62,6 +64,11 @@ const PerfilRoute = PerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProdutosRoute = ProdutosRouteImport.update({
+  id: '/produtos',
+  path: '/produtos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RoupasRoute = RoupasRouteImport.update({
   id: '/roupas',
   path: '/roupas',
@@ -97,6 +104,11 @@ const AdminatleticaPedidosRoute = AdminatleticaPedidosRouteImport.update({
   path: '/pedidos',
   getParentRoute: () => AdminatleticaRoute,
 } as any)
+const AdminatleticaProdutosRoute = AdminatleticaProdutosRouteImport.update({
+  id: '/produtos',
+  path: '/produtos',
+  getParentRoute: () => AdminatleticaRoute,
+} as any)
 const AdminatleticaRoupasRoute = AdminatleticaRoupasRouteImport.update({
   id: '/roupas',
   path: '/roupas',
@@ -121,12 +133,14 @@ export interface FileRoutesByFullPath {
   '/eventos': typeof EventosRoute
   '/kongcode': typeof KongcodeRoute
   '/perfil': typeof PerfilRoute
+  '/produtos': typeof ProdutosRoute
   '/roupas': typeof RoupasRoute
   '/adminatletica/admins': typeof AdminatleticaAdminsRoute
   '/adminatletica/clubes': typeof AdminatleticaClubesRoute
   '/adminatletica/eventos': typeof AdminatleticaEventosRoute
   '/adminatletica/historico': typeof AdminatleticaHistoricoRoute
   '/adminatletica/pedidos': typeof AdminatleticaPedidosRoute
+  '/adminatletica/produtos': typeof AdminatleticaProdutosRoute
   '/adminatletica/roupas': typeof AdminatleticaRoupasRoute
   '/pagamento/$orderId': typeof PagamentoOrderIdRoute
   '/adminatletica/': typeof AdminatleticaIndexRoute
@@ -139,12 +153,14 @@ export interface FileRoutesByTo {
   '/eventos': typeof EventosRoute
   '/kongcode': typeof KongcodeRoute
   '/perfil': typeof PerfilRoute
+  '/produtos': typeof ProdutosRoute
   '/roupas': typeof RoupasRoute
   '/adminatletica/admins': typeof AdminatleticaAdminsRoute
   '/adminatletica/clubes': typeof AdminatleticaClubesRoute
   '/adminatletica/eventos': typeof AdminatleticaEventosRoute
   '/adminatletica/historico': typeof AdminatleticaHistoricoRoute
   '/adminatletica/pedidos': typeof AdminatleticaPedidosRoute
+  '/adminatletica/produtos': typeof AdminatleticaProdutosRoute
   '/adminatletica/roupas': typeof AdminatleticaRoupasRoute
   '/pagamento/$orderId': typeof PagamentoOrderIdRoute
   '/adminatletica': typeof AdminatleticaIndexRoute
@@ -159,12 +175,14 @@ export interface FileRoutesById {
   '/eventos': typeof EventosRoute
   '/kongcode': typeof KongcodeRoute
   '/perfil': typeof PerfilRoute
+  '/produtos': typeof ProdutosRoute
   '/roupas': typeof RoupasRoute
   '/adminatletica/admins': typeof AdminatleticaAdminsRoute
   '/adminatletica/clubes': typeof AdminatleticaClubesRoute
   '/adminatletica/eventos': typeof AdminatleticaEventosRoute
   '/adminatletica/historico': typeof AdminatleticaHistoricoRoute
   '/adminatletica/pedidos': typeof AdminatleticaPedidosRoute
+  '/adminatletica/produtos': typeof AdminatleticaProdutosRoute
   '/adminatletica/roupas': typeof AdminatleticaRoupasRoute
   '/pagamento/$orderId': typeof PagamentoOrderIdRoute
   '/adminatletica/': typeof AdminatleticaIndexRoute
@@ -180,12 +198,14 @@ export interface FileRouteTypes {
     | '/eventos'
     | '/kongcode'
     | '/perfil'
+    | '/produtos'
     | '/roupas'
     | '/adminatletica/admins'
     | '/adminatletica/clubes'
     | '/adminatletica/eventos'
     | '/adminatletica/historico'
     | '/adminatletica/pedidos'
+    | '/adminatletica/produtos'
     | '/adminatletica/roupas'
     | '/pagamento/$orderId'
     | '/adminatletica/'
@@ -198,12 +218,14 @@ export interface FileRouteTypes {
     | '/eventos'
     | '/kongcode'
     | '/perfil'
+    | '/produtos'
     | '/roupas'
     | '/adminatletica/admins'
     | '/adminatletica/clubes'
     | '/adminatletica/eventos'
     | '/adminatletica/historico'
     | '/adminatletica/pedidos'
+    | '/adminatletica/produtos'
     | '/adminatletica/roupas'
     | '/pagamento/$orderId'
     | '/adminatletica'
@@ -217,12 +239,14 @@ export interface FileRouteTypes {
     | '/eventos'
     | '/kongcode'
     | '/perfil'
+    | '/produtos'
     | '/roupas'
     | '/adminatletica/admins'
     | '/adminatletica/clubes'
     | '/adminatletica/eventos'
     | '/adminatletica/historico'
     | '/adminatletica/pedidos'
+    | '/adminatletica/produtos'
     | '/adminatletica/roupas'
     | '/pagamento/$orderId'
     | '/adminatletica/'
@@ -237,6 +261,7 @@ export interface RootRouteChildren {
   EventosRoute: typeof EventosRoute
   KongcodeRoute: typeof KongcodeRoute
   PerfilRoute: typeof PerfilRoute
+  ProdutosRoute: typeof ProdutosRoute
   RoupasRoute: typeof RoupasRoute
   PagamentoOrderIdRoute: typeof PagamentoOrderIdRoute
   ApiMercadopagoWebhookRoute: typeof ApiMercadopagoWebhookRoute
@@ -293,6 +318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/produtos': {
+      id: '/produtos'
+      path: '/produtos'
+      fullPath: '/produtos'
+      preLoaderRoute: typeof ProdutosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/roupas': {
       id: '/roupas'
       path: '/roupas'
@@ -342,6 +374,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminatleticaPedidosRouteImport
       parentRoute: typeof AdminatleticaRoute
     }
+    '/adminatletica/produtos': {
+      id: '/adminatletica/produtos'
+      path: '/produtos'
+      fullPath: '/adminatletica/produtos'
+      preLoaderRoute: typeof AdminatleticaProdutosRouteImport
+      parentRoute: typeof AdminatleticaRoute
+    }
     '/adminatletica/roupas': {
       id: '/adminatletica/roupas'
       path: '/roupas'
@@ -372,6 +411,7 @@ interface AdminatleticaRouteChildren {
   AdminatleticaEventosRoute: typeof AdminatleticaEventosRoute
   AdminatleticaHistoricoRoute: typeof AdminatleticaHistoricoRoute
   AdminatleticaPedidosRoute: typeof AdminatleticaPedidosRoute
+  AdminatleticaProdutosRoute: typeof AdminatleticaProdutosRoute
   AdminatleticaRoupasRoute: typeof AdminatleticaRoupasRoute
   AdminatleticaIndexRoute: typeof AdminatleticaIndexRoute
 }
@@ -382,6 +422,7 @@ const AdminatleticaRouteChildren: AdminatleticaRouteChildren = {
   AdminatleticaEventosRoute: AdminatleticaEventosRoute,
   AdminatleticaHistoricoRoute: AdminatleticaHistoricoRoute,
   AdminatleticaPedidosRoute: AdminatleticaPedidosRoute,
+  AdminatleticaProdutosRoute: AdminatleticaProdutosRoute,
   AdminatleticaRoupasRoute: AdminatleticaRoupasRoute,
   AdminatleticaIndexRoute: AdminatleticaIndexRoute,
 }
@@ -398,6 +439,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventosRoute: EventosRoute,
   KongcodeRoute: KongcodeRoute,
   PerfilRoute: PerfilRoute,
+  ProdutosRoute: ProdutosRoute,
   RoupasRoute: RoupasRoute,
   PagamentoOrderIdRoute: PagamentoOrderIdRoute,
   ApiMercadopagoWebhookRoute: ApiMercadopagoWebhookRoute,

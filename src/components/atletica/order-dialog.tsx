@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { orderSchema } from "@/lib/order-schema";
 import { submitOrder } from "@/lib/orders.functions";
-import type { Product } from "@/lib/content";
+import { ROUPA, type Product } from "@/lib/content";
 
 export function OrderDialog({
   product,
@@ -32,6 +32,8 @@ export function OrderDialog({
   const { pathname } = useLocation();
   const [f, setF] = useState({ fullName: "", ra: "", phone: "", email: "", size: "", color: "" });
   const [err, setErr] = useState("");
+  // Produtos que não são roupa e não têm tamanhos cadastrados (ex.: copo, chaveiro).
+  const noSize = product.category !== ROUPA && product.sizes.length === 0;
   const [busy, setBusy] = useState(false);
   // Preenche nome e e-mail com os dados da conta logada.
   useEffect(() => {
@@ -50,6 +52,7 @@ export function OrderDialog({
     if (product.colors.length > 0 && !f.color) return setErr("Escolha a cor/modelo.");
     const parsed = orderSchema.safeParse({
       ...f,
+      size: noSize ? "Único" : f.size,
       productId: product.id,
       productName: product.name,
     });
@@ -140,31 +143,33 @@ export function OrderDialog({
                 </div>
               </div>
             )}
-            <div className="space-y-1.5">
-              <Label htmlFor="o-size">Tamanho</Label>
-              {product.sizes.length === 0 ? (
-                <Input
-                  id="o-size"
-                  placeholder="Ex.: P, M, G, GG"
-                  maxLength={30}
-                  value={f.size}
-                  onChange={set("size")}
-                />
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {product.sizes.map((s) => (
-                    <button
-                      type="button"
-                      key={s}
-                      onClick={() => setF({ ...f, size: s })}
-                      className={`rounded border px-3 py-1 text-sm ${f.size === s ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            {!noSize && (
+              <div className="space-y-1.5">
+                <Label htmlFor="o-size">Tamanho</Label>
+                {product.sizes.length === 0 ? (
+                  <Input
+                    id="o-size"
+                    placeholder="Ex.: P, M, G, GG"
+                    maxLength={30}
+                    value={f.size}
+                    onChange={set("size")}
+                  />
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {product.sizes.map((s) => (
+                      <button
+                        type="button"
+                        key={s}
+                        onClick={() => setF({ ...f, size: s })}
+                        className={`rounded border px-3 py-1 text-sm ${f.size === s ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             {err && <p className="text-sm text-destructive">{err}</p>}
             <Button type="submit" className="w-full" disabled={busy}>
               {busy

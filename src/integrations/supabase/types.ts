@@ -167,6 +167,7 @@ export type Database = {
       };
       products: {
         Row: {
+          category: string;
           colors: string[];
           created_at: string;
           description: string;
@@ -178,6 +179,7 @@ export type Database = {
           sizes: string[];
         };
         Insert: {
+          category?: string;
           colors?: string[];
           created_at?: string;
           description: string;
@@ -189,6 +191,7 @@ export type Database = {
           sizes?: string[];
         };
         Update: {
+          category?: string;
           colors?: string[];
           created_at?: string;
           description?: string;

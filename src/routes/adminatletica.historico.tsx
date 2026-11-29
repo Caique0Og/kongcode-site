@@ -40,6 +40,7 @@ const FIELD: Record<string, string> = {
   whatsapp_url: "WhatsApp",
   price: "Preço",
   sizes: "Tamanhos",
+  category: "Categoria",
   colors: "Cores/Modelos",
   color: "Cor/Modelo",
   order_url: "Link de pedido",
