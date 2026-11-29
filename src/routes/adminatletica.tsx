@@ -57,6 +57,7 @@ function AdminLayout() {
   const tabs = [
     { to: "/adminatletica/clubes", label: "Clubes" },
     { to: "/adminatletica/roupas", label: "Roupas" },
+    { to: "/adminatletica/produtos", label: "Produtos" },
     { to: "/adminatletica/eventos", label: "Eventos" },
     { to: "/adminatletica/pedidos", label: "Pedidos" },
     ...(isOwner

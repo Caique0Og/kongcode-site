@@ -9,6 +9,7 @@ const navigation = [
   { to: "/", label: "Início" },
   { to: "/clubes", label: "Clubes" },
   { to: "/roupas", label: "Roupas" },
+  { to: "/produtos", label: "Produtos" },
   { to: "/eventos", label: "Eventos" },
 ] as const;
 export const INSTAGRAM_URL =

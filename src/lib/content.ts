@@ -20,10 +20,34 @@ export const clubsQuery = queryOptions({
     return data;
   },
 });
+/** Categoria das roupas (página Roupas). As demais aparecem em Produtos. */
+export const ROUPA = "Roupa";
+/** Categorias da página Produtos (ordem dos filtros e do seletor no painel). */
+export const PRODUCT_CATEGORIES = ["Bebida", "Copo", "Chaveiro", "Broche", "Tirante"] as const;
+
+/** Roupas (categoria "Roupa"). */
 export const productsQuery = queryOptions({
-  queryKey: ["products"],
+  queryKey: ["products", "roupas"],
   queryFn: async () => {
-    const { data, error } = await supabase.from("products").select("*").order("created_at");
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("category", ROUPA)
+      .order("created_at");
+    if (error) throw error;
+    return data;
+  },
+});
+
+/** Produtos que não são roupa (bebidas, copos, chaveiros...). */
+export const otherProductsQuery = queryOptions({
+  queryKey: ["products", "outros"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .neq("category", ROUPA)
+      .order("created_at");
     if (error) throw error;
     return data;
   },

@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { orderSchema } from "@/lib/order-schema";
 import { submitOrder } from "@/lib/orders.functions";
-import type { Product } from "@/lib/content";
+import { ROUPA, type Product } from "@/lib/content";
 
 export function OrderDialog({
   product,
@@ -30,8 +30,10 @@ export function OrderDialog({
   const navigate = useNavigate();
   const user = useAuthUser();
   const { pathname } = useLocation();
-  const [f, setF] = useState({ fullName: "", ra: "", phone: "", email: "", size: "" });
+  const [f, setF] = useState({ fullName: "", ra: "", phone: "", email: "", size: "", color: "" });
   const [err, setErr] = useState("");
+  // Produtos que não são roupa e não têm tamanhos cadastrados (ex.: copo, chaveiro).
+  const noSize = product.category !== ROUPA && product.sizes.length === 0;
   const [busy, setBusy] = useState(false);
   // Preenche nome e e-mail com os dados da conta logada.
   useEffect(() => {
@@ -47,8 +49,10 @@ export function OrderDialog({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
+    if (product.colors.length > 0 && !f.color) return setErr("Escolha a cor/modelo.");
     const parsed = orderSchema.safeParse({
       ...f,
+      size: noSize ? "Único" : f.size,
       productId: product.id,
       productName: product.name,
     });
@@ -56,7 +60,7 @@ export function OrderDialog({
     setBusy(true);
     try {
       const res = await send({ data: parsed.data });
-      setF((prev) => ({ ...prev, ra: "", phone: "", size: "" }));
+      setF((prev) => ({ ...prev, ra: "", phone: "", size: "", color: "" }));
       onOpenChange(false);
       if (res.needsPayment) {
         await navigate({ to: "/pagamento/$orderId", params: { orderId: res.orderId } });
@@ -122,31 +126,50 @@ export function OrderDialog({
               <Input id="o-email" type="email" value={f.email} readOnly disabled />
               <p className="text-xs text-muted-foreground">E-mail da sua conta.</p>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="o-size">Tamanho</Label>
-              {product.sizes.length === 0 ? (
-                <Input
-                  id="o-size"
-                  placeholder="Ex.: P, M, G, GG"
-                  maxLength={30}
-                  value={f.size}
-                  onChange={set("size")}
-                />
-              ) : (
+            {product.colors.length > 0 && (
+              <div className="space-y-1.5">
+                <Label>Cor / modelo</Label>
                 <div className="flex flex-wrap gap-2">
-                  {product.sizes.map((s) => (
+                  {product.colors.map((c) => (
                     <button
                       type="button"
-                      key={s}
-                      onClick={() => setF({ ...f, size: s })}
-                      className={`rounded border px-3 py-1 text-sm ${f.size === s ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
+                      key={c}
+                      onClick={() => setF({ ...f, color: c })}
+                      className={`rounded border px-3 py-1 text-sm ${f.color === c ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
                     >
-                      {s}
+                      {c}
                     </button>
                   ))}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
+            {!noSize && (
+              <div className="space-y-1.5">
+                <Label htmlFor="o-size">Tamanho</Label>
+                {product.sizes.length === 0 ? (
+                  <Input
+                    id="o-size"
+                    placeholder="Ex.: P, M, G, GG"
+                    maxLength={30}
+                    value={f.size}
+                    onChange={set("size")}
+                  />
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {product.sizes.map((s) => (
+                      <button
+                        type="button"
+                        key={s}
+                        onClick={() => setF({ ...f, size: s })}
+                        className={`rounded border px-3 py-1 text-sm ${f.size === s ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             {err && <p className="text-sm text-destructive">{err}</p>}
             <Button type="submit" className="w-full" disabled={busy}>
               {busy
