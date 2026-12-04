@@ -12,6 +12,6 @@ export default defineTask({
       headers: { apikey: key },
     });
     console.log(`[keepalive] supabase ${res.status}`);
-    return { result: res.status };
+    return { result: String(res.status) };
   },
 });
