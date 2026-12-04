@@ -31,6 +31,17 @@ export default defineConfig(({ command }) => ({
               },
             },
             scheduledTasks: { "0 */6 * * *": ["keepalive"] },
+            // Domínio próprio (além do endereço workers.dev, que continua ativo).
+            cloudflare: {
+              deployConfig: true,
+              wrangler: {
+                workers_dev: true,
+                routes: [
+                  { pattern: "kongcode.com.br", custom_domain: true },
+                  { pattern: "www.kongcode.com.br", custom_domain: true },
+                ],
+              },
+            },
           }),
         ]
       : []),
