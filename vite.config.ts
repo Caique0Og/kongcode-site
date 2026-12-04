@@ -19,7 +19,21 @@ export default defineConfig(({ command }) => ({
       server: { entry: "server" },
     }),
     // Gera o Worker da Cloudflare em .output/ (só no build).
-    ...(command === "build" ? [nitro({ preset: "cloudflare-module" })] : []),
+    ...(command === "build"
+      ? [
+          nitro({
+            preset: "cloudflare-module",
+            // Despertador: a cada 6 horas faz uma leitura no Supabase (Cron Trigger da Cloudflare).
+            experimental: { tasks: true },
+            tasks: {
+              keepalive: {
+                handler: path.resolve(import.meta.dirname, "src/server-tasks/keepalive.ts"),
+              },
+            },
+            scheduledTasks: { "0 */6 * * *": ["keepalive"] },
+          }),
+        ]
+      : []),
     viteReact(),
   ],
   resolve: {

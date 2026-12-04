@@ -48,6 +48,23 @@ function LoginPage() {
     if (user) void navigate({ to: target, replace: true });
   }, [user, target, navigate]);
 
+  /** Traduz o erro do Supabase para uma mensagem que ajude a pessoa a resolver. */
+  function signupErrorMessage(error: { message: string; status?: number | undefined }) {
+    const m = error.message;
+    if (/already|registered/i.test(m))
+      return "Já existe uma conta com este e-mail. Entre com sua senha.";
+    if (/sending|smtp|confirmation email/i.test(m))
+      return "Não conseguimos enviar o e-mail de confirmação agora. Tente de novo em alguns minutos. Se continuar, chame a atlética no Instagram.";
+    if (error.status === 429 || /rate limit|too many/i.test(m))
+      return "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.";
+    if (/password/i.test(m))
+      return "Senha fraca. Use pelo menos 6 caracteres, misturando letras e números.";
+    if (/invalid.*email|email.*invalid/i.test(m))
+      return "Este e-mail não é válido. Confira se digitou certo.";
+    if (/fetch|network/i.test(m))
+      return "Sem conexão com o servidor. Confira sua internet e tente de novo.";
+    return `Não foi possível criar a conta (${m}). Tente novamente.`;
+  }
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setF({ ...f, [k]: e.target.value });
 
@@ -82,11 +99,8 @@ function LoginPage() {
           },
         });
         if (error) {
-          return setError(
-            /already|registered/i.test(error.message)
-              ? "Já existe uma conta com este e-mail. Entre com sua senha."
-              : "Não foi possível criar a conta. Tente novamente.",
-          );
+          console.error("[cadastro]", error.status, error.message);
+          return setError(signupErrorMessage(error));
         }
         if (!data.session) {
           setMode("login");
