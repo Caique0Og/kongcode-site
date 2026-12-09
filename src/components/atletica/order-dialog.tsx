@@ -95,7 +95,13 @@ export function OrderDialog({
           <form onSubmit={submit} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="o-name">Nome completo</Label>
-              <Input id="o-name" maxLength={120} value={f.fullName} onChange={set("fullName")} />
+              <Input
+                id="o-name"
+                autoComplete="name"
+                maxLength={120}
+                value={f.fullName}
+                onChange={set("fullName")}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="o-ra">RA Impacta (opcional)</Label>
@@ -112,6 +118,7 @@ export function OrderDialog({
               <Input
                 id="o-phone"
                 type="tel"
+                autoComplete="tel"
                 maxLength={25}
                 value={f.phone}
                 onChange={set("phone")}
@@ -119,11 +126,20 @@ export function OrderDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="o-email">E-mail</Label>
-              <Input id="o-email" type="email" value={f.email} readOnly disabled />
+              <Input
+                id="o-email"
+                type="email"
+                autoComplete="email"
+                value={f.email}
+                readOnly
+                disabled
+              />
               <p className="text-xs text-muted-foreground">E-mail da sua conta.</p>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="o-size">Tamanho</Label>
+              <Label id="o-size-label" htmlFor={product.sizes.length === 0 ? "o-size" : undefined}>
+                Tamanho
+              </Label>
               {product.sizes.length === 0 ? (
                 <Input
                   id="o-size"
@@ -133,11 +149,12 @@ export function OrderDialog({
                   onChange={set("size")}
                 />
               ) : (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2" role="group" aria-labelledby="o-size-label">
                   {product.sizes.map((s) => (
                     <button
                       type="button"
                       key={s}
+                      aria-pressed={f.size === s}
                       onClick={() => setF({ ...f, size: s })}
                       className={`rounded border px-3 py-1 text-sm ${f.size === s ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
                     >
@@ -147,7 +164,11 @@ export function OrderDialog({
                 </div>
               )}
             </div>
-            {err && <p className="text-sm text-destructive">{err}</p>}
+            {err && (
+              <p role="alert" className="text-sm text-destructive">
+                {err}
+              </p>
+            )}
             <Button type="submit" className="w-full" disabled={busy}>
               {busy
                 ? "Enviando…"

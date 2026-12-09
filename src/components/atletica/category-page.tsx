@@ -76,11 +76,22 @@ function Empty({ category }: { category: Cat }) {
   );
 }
 const Loading = () => <p className="mt-12 text-sm text-muted-foreground">Carregando…</p>;
+function LoadError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="mt-12" role="alert">
+      <p className="text-sm text-muted-foreground">Não foi possível carregar. Tente de novo.</p>
+      <Button variant="outline" className="mt-4" onClick={onRetry}>
+        Tentar de novo
+      </Button>
+    </div>
+  );
+}
 
 function Clubs() {
-  const { data, isLoading } = useQuery(clubsQuery);
+  const { data, isLoading, isError, refetch } = useQuery(clubsQuery);
   const [sel, setSel] = useState<Club | null>(null);
   if (isLoading) return <Loading />;
+  if (isError) return <LoadError onRetry={() => void refetch()} />;
   if (!data?.length) return <Empty category="clubes" />;
   return (
     <>
@@ -131,9 +142,10 @@ function Clubs() {
 }
 
 function Products() {
-  const { data, isLoading } = useQuery(productsQuery);
+  const { data, isLoading, isError, refetch } = useQuery(productsQuery);
   const [buy, setBuy] = useState<Product | null>(null);
   if (isLoading) return <Loading />;
+  if (isError) return <LoadError onRetry={() => void refetch()} />;
   if (!data?.length) return <Empty category="roupas" />;
   return (
     <>
@@ -227,8 +239,9 @@ function EventCard({ e, past }: { e: EventItem; past?: boolean }) {
   );
 }
 function Events() {
-  const { data, isLoading } = useQuery(eventsQuery);
+  const { data, isLoading, isError, refetch } = useQuery(eventsQuery);
   if (isLoading) return <Loading />;
+  if (isError) return <LoadError onRetry={() => void refetch()} />;
   if (!data?.length) return <Empty category="eventos" />;
   const t = todayISO();
   const up = data.filter((e) => e.event_date >= t);
@@ -274,7 +287,11 @@ export function CategoryPage({ category }: { category: Cat }) {
       {category === "clubes" ? <Clubs /> : category === "roupas" ? <Products /> : <Events />}
       <div className="mt-10 flex items-center justify-between gap-4">
         <p className="font-display text-xl font-semibold">O orgulho de ser KongCode.</p>
-        <img src={images.gorilaBusto} alt="Gorila do KongCode" className="h-20 w-20 object-contain" />
+        <img
+          src={images.gorilaBusto}
+          alt="Gorila do KongCode"
+          className="h-20 w-20 object-contain"
+        />
       </div>
       <Button asChild variant="link" className="mt-4 px-0">
         <Link to={category === "clubes" ? "/eventos" : "/clubes"}>

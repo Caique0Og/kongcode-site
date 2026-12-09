@@ -15,10 +15,11 @@ function Admins() {
   const qc = useQueryClient();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin_emails"],
     queryFn: async () => {
-      const { data: owner } = await supabase.rpc("is_site_owner");
+      const { data: owner, error: ownerErr } = await supabase.rpc("is_site_owner");
+      if (ownerErr) throw ownerErr;
       if (!owner) return null;
       const { data, error } = await supabase
         .from("admin_emails")
@@ -30,6 +31,17 @@ function Admins() {
   });
 
   if (isLoading) return <p className="text-muted-foreground">Carregando…</p>;
+  if (isError)
+    return (
+      <div role="alert">
+        <p className="text-muted-foreground">
+          Não foi possível carregar a lista de admins. Tente de novo.
+        </p>
+        <Button variant="outline" className="mt-3" onClick={() => void refetch()}>
+          Tentar de novo
+        </Button>
+      </div>
+    );
   if (data === null)
     return (
       <p className="text-muted-foreground">Esta página é exclusiva do presidente da atlética.</p>

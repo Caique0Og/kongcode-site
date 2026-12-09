@@ -134,11 +134,11 @@ function Index() {
           {cards.map((card) => (
             <Link key={card.to} to={card.to} className="explore-card group">
               <div className={`card-visual ${card.style}`}>
-                <img src={card.image} alt={card.title} loading="lazy" />
+                <img src={card.image} alt="" loading="lazy" />
                 <span className="card-number">{card.number} / KONGCODE</span>
               </div>
               <div className="p-6">
-                <p className="flex items-center gap-2 text-[9px] font-bold tracking-[1.5px] text-primary">
+                <p className="flex items-center gap-2 text-[11px] font-bold tracking-[1.5px] text-primary">
                   <card.icon className="size-3.5" />
                   {card.eyebrow}
                 </p>

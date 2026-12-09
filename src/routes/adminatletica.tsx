@@ -24,21 +24,32 @@ export const Route = createFileRoute("/adminatletica")({
   component: AdminLayout,
 });
 
+// Lança erro quando não dá para confirmar (rede/banco), para não confundir com "não é admin".
 async function checkAdmin() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return false;
-  const { data } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
+  const { data, error } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
+  if (error) throw error;
   return !!data;
 }
 
 function AdminLayout() {
-  const [state, setState] = useState<"loading" | "out" | "in">("loading");
+  const [state, setState] = useState<"loading" | "out" | "in" | "error">("loading");
   const [isOwner, setIsOwner] = useState(false);
   const qc = useQueryClient();
+  const load = () => {
+    setState("loading");
+    checkAdmin()
+      .then((ok) => setState(ok ? "in" : "out"))
+      .catch((e) => {
+        console.error(e);
+        setState("error");
+      });
+  };
   useEffect(() => {
-    checkAdmin().then((ok) => setState(ok ? "in" : "out"));
+    load();
     supabase.rpc("is_site_owner").then(({ data }) => setIsOwner(!!data));
     const { data: sub } = supabase.auth.onAuthStateChange((ev) => {
       if (ev === "SIGNED_OUT") {
@@ -52,6 +63,17 @@ function AdminLayout() {
 
   if (state === "loading")
     return <main className="site-width min-h-[60vh] py-16 text-muted-foreground">Carregando…</main>;
+  if (state === "error")
+    return (
+      <main className="site-width min-h-[60vh] py-16" role="alert">
+        <p className="text-muted-foreground">
+          Não foi possível verificar seu acesso. Tente de novo.
+        </p>
+        <Button variant="outline" className="mt-4" onClick={load}>
+          Tentar de novo
+        </Button>
+      </main>
+    );
   if (state === "out") return <Login onDone={() => setState("in")} />;
 
   const tabs = [
@@ -119,7 +141,14 @@ function Login({ onDone }: { onDone: () => void }) {
       setBusy(false);
       return setError("Usuário ou senha incorretos.");
     }
-    const ok = await checkAdmin();
+    let ok: boolean;
+    try {
+      ok = await checkAdmin();
+    } catch (err) {
+      console.error(err);
+      setBusy(false);
+      return setError("Não foi possível confirmar o acesso. Tente de novo.");
+    }
     setBusy(false);
     if (!ok) {
       await supabase.auth.signOut();

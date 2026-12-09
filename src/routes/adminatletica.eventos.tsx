@@ -9,7 +9,9 @@ export const Route = createFileRoute("/adminatletica/eventos")({
       query={eventsQuery}
       titleKey="title"
       imageKey="cover_url"
-      subtitle={(r: any) => `${formatDate(r.event_date)} · ${r.event_time} · ${r.location}`}
+      subtitle={(r) =>
+        `${formatDate(String(r["event_date"]))} · ${r["event_time"]} · ${r["location"]}`
+      }
       fields={[
         { key: "title", label: "Título", type: "text", required: true },
         { key: "cover_url", label: "Imagem de capa", type: "image", required: true },

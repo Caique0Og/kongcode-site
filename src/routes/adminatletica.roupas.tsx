@@ -9,7 +9,7 @@ export const Route = createFileRoute("/adminatletica/roupas")({
       query={productsQuery}
       titleKey="name"
       imageKey="images"
-      subtitle={(r: any) => formatPrice(r.price == null ? null : Number(r.price)) ?? "Sem preço"}
+      subtitle={(r) => formatPrice(r["price"] == null ? null : Number(r["price"])) ?? "Sem preço"}
       fields={[
         { key: "name", label: "Nome da peça", type: "text", required: true },
         { key: "images", label: "Imagens", type: "images", required: true },

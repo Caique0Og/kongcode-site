@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,11 @@ export type Field = {
   required?: boolean;
   type: "text" | "textarea" | "url" | "number" | "date" | "time" | "image" | "images" | "list";
 };
-type Row = Record<string, any> & { id: string };
+type Value = string | number | boolean | string[] | null | undefined;
+type Row = Record<string, Value> & { id: string };
+type Draft = Record<string, Value> & { id?: string };
+const text = (v: Value) => (typeof v === "string" || typeof v === "number" ? v : "");
+const list = (v: Value) => (Array.isArray(v) ? v : []);
 
 export function AdminSection({
   table,
@@ -40,20 +44,20 @@ export function AdminSection({
   table: "clubs" | "products" | "events";
   title: string;
   fields: Field[];
-  query: { queryKey: readonly unknown[] } & Record<string, any>;
+  query: { queryKey: readonly unknown[] };
   titleKey: string;
   imageKey: string;
-  subtitle?: (r: any) => string;
+  subtitle?: (r: Row) => string;
 }) {
   const qc = useQueryClient();
-  const { data = [], isLoading } = useQuery(query as any) as { data: Row[]; isLoading: boolean };
-  const [editing, setEditing] = useState<any>(null);
+  const { data = [], isLoading, isError, refetch } = useQuery(query as UseQueryOptions<Row[]>);
+  const [editing, setEditing] = useState<Draft | null>(null);
   const [toDelete, setToDelete] = useState<Row | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  const blank = () =>
+  const blank = (): Draft =>
     Object.fromEntries(
       fields.map((f) => [f.key, f.type === "images" || f.type === "list" ? [] : ""]),
     );
@@ -61,16 +65,16 @@ export function AdminSection({
     setErrors({});
     setEditing(r ? { ...r, price: r["price"] ?? "" } : blank());
   };
-  const set = (k: string, v: any) => setEditing((e: any) => ({ ...e!, [k]: v }));
+  const set = (k: string, v: Value) => setEditing((e) => (e ? { ...e, [k]: v } : e));
 
   async function onFiles(k: string, files: FileList | null, multi: boolean) {
     if (!files?.length) return;
     setUploading(true);
     try {
       const urls = await Promise.all(Array.from(files).map(uploadImage));
-      set(k, multi ? [...(editing![k] || []), ...urls] : urls[0]);
-    } catch (e: any) {
-      toast.error("Erro ao enviar imagem: " + e.message);
+      set(k, multi ? [...list(editing![k]), ...urls] : urls[0]);
+    } catch (e) {
+      toast.error("Erro ao enviar imagem: " + (e instanceof Error ? e.message : String(e)));
     }
     setUploading(false);
   }
@@ -88,7 +92,7 @@ export function AdminSection({
     }
     setErrors(e);
     if (Object.keys(e).length) return;
-    const payload: Record<string, any> = {};
+    const payload: Record<string, Value> = {};
     for (const f of fields) {
       const v = editing![f.key];
       if (f.type === "number") payload[f.key] = v === "" ? null : Number(v);
@@ -134,12 +138,22 @@ export function AdminSection({
       </div>
       {isLoading ? (
         <p className="mt-6 text-sm text-muted-foreground">Carregando…</p>
+      ) : isError ? (
+        <div className="mt-6" role="alert">
+          <p className="text-sm text-muted-foreground">
+            Não foi possível carregar os itens. Tente de novo.
+          </p>
+          <Button variant="outline" className="mt-3" onClick={() => void refetch()}>
+            Tentar de novo
+          </Button>
+        </div>
       ) : data.length === 0 ? (
         <p className="mt-6 text-sm text-muted-foreground">Nenhum item cadastrado.</p>
       ) : (
         <ul className="mt-6 divide-y divide-border rounded-lg border border-border">
           {data.map((r) => {
-            const img = Array.isArray(r[imageKey]) ? r[imageKey][0] : r[imageKey];
+            const raw = r[imageKey];
+            const img = Array.isArray(raw) ? raw[0] : typeof raw === "string" ? raw : undefined;
             return (
               <li key={r.id} className="flex items-center gap-4 p-3">
                 {img ? (
@@ -187,13 +201,13 @@ export function AdminSection({
                     {f.type === "textarea" ? (
                       <Textarea
                         id={f.key}
-                        value={v ?? ""}
+                        value={text(v)}
                         maxLength={1000}
                         onChange={(e) => set(f.key, e.target.value)}
                       />
                     ) : f.type === "image" ? (
                       <>
-                        {v && (
+                        {typeof v === "string" && v && (
                           <img
                             src={v}
                             alt="Pré-visualização"
@@ -210,7 +224,7 @@ export function AdminSection({
                     ) : f.type === "images" ? (
                       <>
                         <div className="flex flex-wrap gap-2">
-                          {(v || []).map((src: string, i: number) => (
+                          {list(v).map((src, i) => (
                             <div key={src} className="relative">
                               <img
                                 src={src}
@@ -223,7 +237,7 @@ export function AdminSection({
                                 onClick={() =>
                                   set(
                                     f.key,
-                                    v.filter((_: string, j: number) => j !== i),
+                                    list(v).filter((_, j) => j !== i),
                                   )
                                 }
                                 className="absolute -right-2 -top-2 rounded-full bg-destructive p-0.5 text-destructive-foreground"
@@ -245,7 +259,7 @@ export function AdminSection({
                       <Input
                         id={f.key}
                         placeholder="Ex.: P, M, G, GG"
-                        value={(v || []).join(", ")}
+                        value={list(v).join(", ")}
                         onChange={(e) =>
                           set(
                             f.key,
@@ -262,7 +276,7 @@ export function AdminSection({
                         type={f.type === "number" ? "number" : f.type === "url" ? "url" : f.type}
                         step={f.type === "number" ? "0.01" : undefined}
                         maxLength={300}
-                        value={v ?? ""}
+                        value={text(v)}
                         onChange={(e) => set(f.key, e.target.value)}
                       />
                     )}

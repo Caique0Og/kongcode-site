@@ -9,7 +9,7 @@ export const Route = createFileRoute("/adminatletica/clubes")({
       query={clubsQuery}
       titleKey="name"
       imageKey="image_url"
-      subtitle={(r: any) => r.whatsapp_url}
+      subtitle={(r) => String(r["whatsapp_url"] ?? "")}
       fields={[
         { key: "name", label: "Nome", type: "text", required: true },
         { key: "image_url", label: "Imagem", type: "image", required: true },

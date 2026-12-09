@@ -90,7 +90,7 @@
 .community-art { width:100%; max-width:300px; }
 .page-heading { font-size:80px; line-height:1; }
 .empty-state { border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:65px 20px; text-align:center; }
-.mobile-nav { position:absolute; top:76px; left:0; right:0; padding:24px; background:var(--card); border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:24px; }
+.mobile-nav { position:absolute; top:100%; left:0; right:0; padding:24px; background:var(--card); border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:24px; }
 @media(min-width:1500px) { .hero { min-height:650px; } .hero-content { padding-top:90px; } }
 @media(max-width:767px) {
  .site-width { width:calc(100% - 40px); }
@@ -106,7 +106,7 @@
  .card-visual { height:235px; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; scroll-behavior:auto !important; } .ticker-track { animation:none; } }
-.kong-photo { aspect-ratio:4/3; border-radius:22px; overflow:hidden; border:3px solid var(--primary); background:#070718; box-shadow:0 0 0 6px color-mix(in oklab,var(--primary) 18%,transparent),0 0 40px color-mix(in oklab,var(--accent) 25%,transparent); }
+.kong-photo { aspect-ratio:1600/1422; border-radius:22px; overflow:hidden; border:3px solid var(--primary); background:#070718; box-shadow:0 0 0 6px color-mix(in oklab,var(--primary) 18%,transparent),0 0 40px color-mix(in oklab,var(--accent) 25%,transparent); }
 .kong-photo img { width:100%; height:100%; object-fit:contain; }
 .kong-link { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border-radius:14px; background:var(--card); border:2px solid var(--border); font-family:var(--font-display); font-size:clamp(17px,4.6vw,21px); font-weight:700; text-transform:uppercase; transition:transform .15s,border-color .15s; }
 .kong-link > span:first-child { min-width:0; }
@@ -114,6 +114,4 @@
 .kong-link svg { color:var(--primary); flex-shrink:0; }
 @media(min-width:768px) { .kong-link { padding:16px 18px; } }
 .kong-link:hover { transform:translateY(-2px); border-color:var(--accent); }
-.kong-hero { background:var(--primary); border-color:var(--primary); color:var(--primary-foreground); }
-.kong-hero small,.kong-hero svg { color:var(--primary-foreground); }
 .kong-off { opacity:.55; border-style:dashed; pointer-events:none; }

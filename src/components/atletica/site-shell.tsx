@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Menu, X, Heart, ArrowRight, Instagram, MessageCircle, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { images } from "@/lib/images";
@@ -11,10 +11,18 @@ const navigation = [
   { to: "/roupas", label: "Roupas" },
   { to: "/eventos", label: "Eventos" },
 ] as const;
-export const INSTAGRAM_URL =
-  "https://www.instagram.com/atleticaimpacta?xtok=czMyMTlicHQxMWU%3D&utm_source=qr";
+export const INSTAGRAM_URL = "https://www.instagram.com/atleticaimpacta/";
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Fecha o menu do celular ao trocar de página (logo, voltar do navegador etc.).
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
     <header className="site-header">
       <div className="site-width flex h-full items-center justify-between gap-6">

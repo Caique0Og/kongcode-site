@@ -66,7 +66,7 @@ export function formatDate(d: string) {
     year: "numeric",
   });
 }
+// Data de hoje (AAAA-MM-DD) no fuso de São Paulo, igual no servidor e no navegador.
 export function todayISO() {
-  const n = new Date();
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 }
