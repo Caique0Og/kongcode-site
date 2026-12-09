@@ -57,75 +57,71 @@ const badge =
 function KongCode() {
   const item = "kong-link";
   return (
-    <main className="site-width py-8 sm:py-10 md:py-14 lg:py-16">
-      <div className="mx-auto max-w-[1120px] rounded-lg border border-border bg-card/60 p-4 sm:p-8 lg:p-12">
-        <div className="grid items-center gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
-          <section className="mx-auto w-full max-w-[420px] text-center md:mx-0 md:max-w-none md:text-left">
-            <div className="kong-photo mx-auto w-full max-w-[200px] sm:max-w-[240px] md:mx-0 md:max-w-[210px] lg:max-w-[300px]">
-              <img
-                src={images.kongcodeOficial}
-                alt="Arte oficial do KongCode: gorila de moletom azul com o logo KongCode"
-              />
-            </div>
-            <p className="eyebrow mt-5 justify-center text-primary md:justify-start">
-              -A.A.A TECNOLOGIA IMPACTA -
-            </p>
-            <h1 className="mt-2 text-[clamp(2rem,8.5vw,3.4rem)] uppercase leading-[.95] md:text-[clamp(1.85rem,4.6vw,2.6rem)] lg:text-[clamp(2rem,8.5vw,3.4rem)]">
-              KongCode.
-              <br />
-              <span className="text-primary">A sua galera.</span>
-            </h1>
-            <p className="mt-4 text-[12px] leading-5 text-muted-foreground sm:text-sm sm:leading-6">
-              🦍 <b className="text-foreground">Força de um gorila</b> para competir
-              <br />
-              💻 <b className="text-foreground">Inteligência de um nerd</b> para vencer
-            </p>
-          </section>
-          <nav
-            className="mx-auto flex w-full max-w-[480px] flex-col gap-3 md:mx-0 md:max-w-[520px]"
-            aria-label="Links do KongCode"
-          >
-            {ordered.map((i) => {
-              if (i.kind === "soon") {
-                return (
-                  <div key={i.label} className={`${item} kong-off`} aria-disabled="true">
-                    <span>
-                      {i.label}
-                      <small>{i.sub}</small>
-                    </span>
-                    <span className={badge}>EM BREVE</span>
-                  </div>
-                );
-              }
-              if (i.kind === "internal") {
-                return (
-                  <Link key={i.label} to={i.to} className={item}>
-                    <span>
-                      {i.label}
-                      <small>{i.sub}</small>
-                    </span>
-                    <ArrowRight />
-                  </Link>
-                );
-              }
+    <main className="flex min-h-screen justify-center px-5 py-10 sm:py-14">
+      <div className="flex w-full max-w-[480px] flex-col items-center text-center">
+        <section className="flex w-full flex-col items-center">
+          <div className="kong-photo w-full max-w-[200px] sm:max-w-[240px]">
+            <img
+              src={images.kongcodeOficialLeve}
+              width={600}
+              height={533}
+              fetchPriority="high"
+              alt="Arte oficial do KongCode: gorila de moletom azul com o logo KongCode"
+            />
+          </div>
+          <p className="eyebrow mt-5 justify-center text-primary">-A.A.A TECNOLOGIA IMPACTA -</p>
+          <h1 className="mt-2 text-[clamp(2rem,9vw,3rem)] uppercase leading-[.95]">
+            KongCode.
+            <br />
+            <span className="text-primary">A sua galera.</span>
+          </h1>
+          <p className="mt-4 text-[12px] leading-5 text-muted-foreground sm:text-sm sm:leading-6">
+            🦍 <b className="text-foreground">Força de um gorila</b> para competir
+            <br />
+            💻 <b className="text-foreground">Inteligência de um nerd</b> para vencer
+          </p>
+        </section>
+        <nav className="mt-8 flex w-full flex-col gap-3 text-left" aria-label="Links do KongCode">
+          {ordered.map((i) => {
+            if (i.kind === "soon") {
               return (
-                <a
-                  key={i.label}
-                  href={i.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={item}
-                >
+                <div key={i.label} className={`${item} kong-off`}>
+                  <span>
+                    {i.label}
+                    <small>{i.sub}</small>
+                  </span>
+                  <span className={badge}>EM BREVE</span>
+                </div>
+              );
+            }
+            if (i.kind === "internal") {
+              return (
+                <Link key={i.label} to={i.to} className={item}>
                   <span>
                     {i.label}
                     <small>{i.sub}</small>
                   </span>
                   <ArrowRight />
-                </a>
+                </Link>
               );
-            })}
-          </nav>
-        </div>
+            }
+            return (
+              <a
+                key={i.label}
+                href={i.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={item}
+              >
+                <span>
+                  {i.label}
+                  <small>{i.sub}</small>
+                </span>
+                <ArrowRight />
+              </a>
+            );
+          })}
+        </nav>
       </div>
     </main>
   );
