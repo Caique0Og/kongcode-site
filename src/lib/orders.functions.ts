@@ -118,7 +118,7 @@ export const getOrderForPayment = createServerFn({ method: "GET" })
       )
       .eq("id", data.orderId)
       .maybeSingle();
-    if (error) console.error(error);
+    if (error) throw error;
     if (!order) return null;
     let image: string | null = null;
     if (order.product_id) {
@@ -153,9 +153,12 @@ export const startPayment = createServerFn({ method: "POST" })
       .select("id, product_name, size, full_name, email, amount, payment_status")
       .eq("id", data.orderId)
       .maybeSingle();
-    if (error) console.error(error);
+    if (error) throw error;
     if (!order) throw new Error("Pedido não encontrado.");
     if (order.payment_status === "approved") throw new Error("Este pedido já foi pago.");
+    if (order.payment_status === "in_process") {
+      throw new Error("Já existe um pagamento em análise para este pedido.");
+    }
     if (order.amount == null || Number(order.amount) <= 0) {
       throw new Error("Este pedido não tem valor para pagamento.");
     }
@@ -166,10 +169,12 @@ export const startPayment = createServerFn({ method: "POST" })
       payer: { name: order.full_name, email: order.email },
       baseUrl: mp.siteUrl(getRequestUrl().origin),
     });
-    await supabaseAdmin
+    const { error: upErr } = await supabaseAdmin
       .from("product_orders")
       .update({ mp_preference_id: pref.id })
       .eq("id", order.id);
+    // Não bloqueia o pagamento: o retorno e o webhook acham o pedido pelo external_reference.
+    if (upErr) console.error(upErr);
     return { url: pref.init_point };
   });
 
@@ -198,9 +203,12 @@ export const startPixPayment = createServerFn({ method: "POST" })
       .select("id, product_name, size, full_name, email, amount, payment_status, mp_payment_id")
       .eq("id", data.orderId)
       .maybeSingle();
-    if (error) console.error(error);
+    if (error) throw error;
     if (!order) throw new Error("Pedido não encontrado.");
     if (order.payment_status === "approved") throw new Error("Este pedido já foi pago.");
+    if (order.payment_status === "in_process") {
+      throw new Error("Já existe um pagamento em análise para este pedido.");
+    }
     if (order.amount == null || Number(order.amount) <= 0) {
       throw new Error("Este pedido não tem valor para pagamento.");
     }
@@ -225,7 +233,8 @@ export const startPixPayment = createServerFn({ method: "POST" })
       .update({ mp_payment_id: charge.paymentId, payment_status: "pending" })
       .eq("id", order.id)
       .neq("payment_status", "approved");
-    if (upErr) console.error(upErr);
+    // Sem o mp_payment_id gravado, a página nunca saberia que o Pix foi pago.
+    if (upErr) throw upErr;
     return charge;
   });
 
@@ -237,11 +246,12 @@ export const refreshPaymentStatus = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => orderIdSchema.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: order } = await supabaseAdmin
+    const { data: order, error } = await supabaseAdmin
       .from("product_orders")
       .select("mp_payment_id, payment_status")
       .eq("id", data.orderId)
       .maybeSingle();
+    if (error) throw error;
     if (!order) throw new Error("Pedido não encontrado.");
     if (!order.mp_payment_id || order.payment_status === "approved") {
       return { status: order.payment_status };

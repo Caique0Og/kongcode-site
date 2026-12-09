@@ -95,8 +95,9 @@ function PaymentPage() {
   const { data: order, isLoading } = useQuery({
     queryKey,
     queryFn: () => fetchOrder({ data: { orderId } }),
-    // Enquanto o pagamento estiver em análise, consulta de novo a cada 5s.
-    refetchInterval: (q) => (q.state.data?.status === "in_process" ? 5000 : false),
+    // Enquanto o pagamento estiver em análise, consulta de novo a cada 5s (por até ~10 min).
+    refetchInterval: (q) =>
+      q.state.data?.status === "in_process" && q.state.dataUpdateCount < 120 ? 5000 : false,
   });
 
   // Volta do Mercado Pago: confirma o pagamento direto na API (não confia na URL).
@@ -110,11 +111,19 @@ function PaymentPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paymentId, orderId]);
 
-  // Com o QR code do Pix na tela, confere o pagamento a cada 5s.
-  const waitingPix = pix != null && order?.status !== "approved";
+  // Com o QR code do Pix na tela, confere o pagamento a cada 5s. Para quando o
+  // Pix deixa de estar pendente (pago, cancelado, recusado) ou quando expira.
+  const waitingPix = pix != null && order?.status === "pending";
   useEffect(() => {
     if (!waitingPix) return;
+    const expiresAt = pix?.expiresAt ? new Date(pix.expiresAt).getTime() : null;
     const t = setInterval(() => {
+      if (expiresAt != null && Date.now() > expiresAt) {
+        clearInterval(t);
+        setPix(null);
+        qc.invalidateQueries({ queryKey });
+        return;
+      }
       refresh({ data: { orderId } })
         .then((r) => {
           if (r.status !== "pending") qc.invalidateQueries({ queryKey });
@@ -123,7 +132,7 @@ function PaymentPage() {
     }, 5000);
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [waitingPix, orderId]);
+  }, [waitingPix, orderId, pix?.expiresAt]);
 
   async function pay() {
     setErr("");
@@ -172,7 +181,7 @@ function PaymentPage() {
           order={order}
           busy={busy}
           err={err}
-          pix={order.status === "approved" ? null : pix}
+          pix={order.status === "pending" ? pix : null}
           onPay={pay}
           onPayPix={payPix}
           onClosePix={() => setPix(null)}

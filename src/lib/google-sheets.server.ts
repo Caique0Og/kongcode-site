@@ -20,7 +20,7 @@ function base64url(data: ArrayBuffer | Uint8Array | string): string {
 
 async function importPrivateKey(pem: string): Promise<CryptoKey> {
   const body = pem
-    .replace(/\n/g, "\n")
+    .replace(/\\n/g, "\n")
     .replace(/-----(BEGIN|END) PRIVATE KEY-----/g, "")
     .replace(/\s+/g, "");
   const der = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
@@ -109,6 +109,14 @@ const STATUS_LABEL: Record<string, string> = {
   refunded: "Estornado",
 };
 
+/**
+ * Texto digitado pelo cliente vai como texto literal: com USER_ENTERED, um nome
+ * começando com = + - @ seria interpretado como fórmula pela planilha.
+ */
+function asText(value: string): string {
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
+}
+
 /** Colunas: data/hora | código | produto | tamanho | nome | RA | telefone | e-mail | valor | status */
 export function appendOrderToSheet(order: SheetOrder): Promise<boolean> {
   const when = new Date()
@@ -117,13 +125,13 @@ export function appendOrderToSheet(order: SheetOrder): Promise<boolean> {
   return appendSheetRow([
     when,
     order.order_code,
-    order.product_name,
-    order.size,
-    order.full_name,
-    order.ra ?? "",
+    asText(order.product_name),
+    asText(order.size),
+    asText(order.full_name),
+    asText(order.ra ?? ""),
     // Apóstrofo evita que o Sheets transforme telefone em número.
     `'${order.phone}`,
-    order.email,
+    asText(order.email),
     order.amount == null ? "" : Number(order.amount),
     order.amount == null || Number(order.amount) <= 0
       ? "Sem pagamento"

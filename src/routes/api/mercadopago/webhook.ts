@@ -26,6 +26,10 @@ export const Route = createFileRoute("/api/mercadopago/webhook")({
           return new Response("ok", { status: 200 });
         } catch (e) {
           console.error("[mercadopago webhook]", e);
+          // Pagamento que não é de um pedido do site: não adianta reenviar.
+          if (e instanceof mp.ForeignPaymentError) {
+            return new Response("ignored", { status: 200 });
+          }
           // 500 faz o Mercado Pago tentar de novo mais tarde.
           return new Response("error", { status: 500 });
         }

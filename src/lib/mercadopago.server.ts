@@ -191,16 +191,18 @@ export async function syncPayment(paymentId: string, expectedOrderId?: string) {
   const payment = await getPayment(paymentId);
   const orderId = payment.external_reference;
   if (!orderId || (expectedOrderId && orderId !== expectedOrderId)) {
-    throw new Error("Pagamento não corresponde ao pedido.");
+    throw new ForeignPaymentError("Pagamento não corresponde ao pedido.");
   }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: order, error } = await supabaseAdmin
     .from("product_orders")
-    .select("id, amount, payment_status")
+    .select("id, amount, payment_status, mp_payment_id")
     .eq("id", orderId)
     .maybeSingle();
   if (error) throw error;
-  if (!order) throw new Error("Pedido não encontrado.");
+  if (!order) throw new ForeignPaymentError("Pedido não encontrado.");
+  // Pagamento atual do pedido: o último Pix gerado ou o último aprovado.
+  const isCurrent = order.mp_payment_id === String(payment.id);
 
   let status = normalizeStatus(payment.status);
   if (
@@ -211,14 +213,28 @@ export async function syncPayment(paymentId: string, expectedOrderId?: string) {
     console.error(`Valor divergente no pedido ${orderId}: ${payment.transaction_amount}`);
     status = "in_process";
   }
-  // Um pedido aprovado só muda se o pagamento for estornado/cancelado.
-  if (order.payment_status === "approved" && status !== "refunded" && status !== "cancelled") {
+  // Um pedido aprovado só muda se o PRÓPRIO pagamento aprovado for estornado/cancelado.
+  // Um Pix antigo que expirou (cancelled) não pode derrubar o pedido já pago.
+  if (
+    order.payment_status === "approved" &&
+    !(isCurrent && (status === "refunded" || status === "cancelled"))
+  ) {
+    if (status === "approved" && !isCurrent) {
+      console.error(
+        `Pedido ${orderId} recebeu um segundo pagamento aprovado (${payment.id}); verifique estorno.`,
+      );
+    }
     // Reenvia se uma tentativa anterior de mandar para a planilha falhou.
     await syncOrderToSheet(orderId);
     return { orderId, status: order.payment_status as PaymentStatus };
   }
+  // Status não aprovado de um pagamento que não é o atual (ex.: Pix antigo expirado,
+  // cartão recusado) não sobrescreve o pedido; só informa quem perguntou.
+  if (status !== "approved" && order.mp_payment_id && !isCurrent) {
+    return { orderId, status };
+  }
 
-  const { error: upErr } = await supabaseAdmin
+  let update = supabaseAdmin
     .from("product_orders")
     .update({
       payment_status: status,
@@ -226,10 +242,22 @@ export async function syncPayment(paymentId: string, expectedOrderId?: string) {
       paid_at: status === "approved" ? (payment.date_approved ?? new Date().toISOString()) : null,
     })
     .eq("id", orderId);
+  // Condição no próprio UPDATE: evita que uma resposta atrasada sobrescreva
+  // um "approved" gravado entre a leitura acima e esta escrita.
+  if (status !== "approved") {
+    update =
+      order.payment_status === "approved"
+        ? update.eq("mp_payment_id", String(payment.id))
+        : update.neq("payment_status", "approved");
+  }
+  const { error: upErr } = await update;
   if (upErr) throw upErr;
   if (status === "approved") await syncOrderToSheet(orderId);
   return { orderId, status };
 }
+
+/** Pagamento que não pertence a nenhum pedido do site (ex.: outra venda na mesma conta). */
+export class ForeignPaymentError extends Error {}
 
 /**
  * Valida o cabeçalho x-signature do webhook (opcional: só se MP_WEBHOOK_SECRET
@@ -247,7 +275,13 @@ export async function verifyWebhookSignature(request: Request, dataId: string) {
     }),
   );
   if (!parts["ts"] || !parts["v1"]) return false;
-  const manifest = `id:${dataId.toLowerCase()};request-id:${requestId};ts:${parts["ts"]};`;
+  // Manifest da documentação: o id vem de data.id na URL e cada campo
+  // ausente na notificação é omitido do template.
+  const id = new URL(request.url).searchParams.get("data.id") ?? dataId;
+  const manifest =
+    (id ? `id:${id.toLowerCase()};` : "") +
+    (requestId ? `request-id:${requestId};` : "") +
+    `ts:${parts["ts"]};`;
   const { createHmac, timingSafeEqual } = await import("node:crypto");
   const { Buffer } = await import("node:buffer");
   const expected = createHmac("sha256", secret).update(manifest).digest("hex");
